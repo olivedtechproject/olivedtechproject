@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as CalmRouteImport } from './routes/calm'
 import { Route as ModerateRouteImport } from './routes/moderate'
 import { Route as ReachOutRouteImport } from './routes/reach-out'
@@ -18,6 +19,11 @@ import { Route as StoriesRouteImport } from './routes/stories'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalmRoute = CalmRouteImport.update({
@@ -43,6 +49,7 @@ const StoriesRoute = StoriesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calm': typeof CalmRoute
   '/moderate': typeof ModerateRoute
   '/reach-out': typeof ReachOutRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calm': typeof CalmRoute
   '/moderate': typeof ModerateRoute
   '/reach-out': typeof ReachOutRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calm': typeof CalmRoute
   '/moderate': typeof ModerateRoute
   '/reach-out': typeof ReachOutRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calm' | '/moderate' | '/reach-out' | '/stories'
+  fullPaths:
+    '/' | '/account' | '/calm' | '/moderate' | '/reach-out' | '/stories'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calm' | '/moderate' | '/reach-out' | '/stories'
-  id: '__root__' | '/' | '/calm' | '/moderate' | '/reach-out' | '/stories'
+  to: '/' | '/account' | '/calm' | '/moderate' | '/reach-out' | '/stories'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/calm'
+    | '/moderate'
+    | '/reach-out'
+    | '/stories'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   CalmRoute: typeof CalmRoute
   ModerateRoute: typeof ModerateRoute
   ReachOutRoute: typeof ReachOutRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calm': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   CalmRoute: CalmRoute,
   ModerateRoute: ModerateRoute,
   ReachOutRoute: ReachOutRoute,
