@@ -514,7 +514,7 @@ function StoryCard({
         // Fallback to direct update if rpc encounters issue
         await supabase
           .from(table)
-          .update({ [field]: currentCount + 1 })
+          .update({ [field]: currentCount + 1 } as never)
           .eq("id", id);
       }
       toast.success(kind === "heart" ? "Hearted!" : "Upvoted!");
@@ -523,7 +523,7 @@ function StoryCard({
       const nextCount = Math.max(0, currentCount - 1);
       const { error } = await supabase
         .from(table)
-        .update({ [field]: nextCount })
+        .update({ [field]: nextCount } as never)
         .eq("id", id);
 
       if (error) {
