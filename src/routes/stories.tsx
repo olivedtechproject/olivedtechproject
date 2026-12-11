@@ -25,7 +25,6 @@ import { useAccountAlgorithm, detectStoryContexts } from "@/lib/feedAlgorithm";
 import { AlgorithmPreferencesDialog } from "@/components/AlgorithmPreferencesDialog";
 import { generateRandomNickname } from "@/lib/nicknameGenerator";
 import { useAccountSession } from "@/lib/accountAuth";
-import { AiConflictSuggestion } from "@/components/AiConflictSuggestion";
 import { AiModeratorFeedback } from "@/components/AiModeratorFeedback";
 import { moderateWithAI, screenNoHumanNames, type AiModerationResult } from "@/lib/aiModerator";
 import { detectHumanNames } from "@/lib/humanNameModeration";
@@ -101,7 +100,10 @@ export type Story = {
 function Stories() {
   const { assignedUsername } = useAccountSession();
   // Guests get a random nickname per post; account holders use their locked assigned username
-  const [nick, setNick] = useState(() => generateRandomNickname());
+  const [nick, setNick] = useState("");
+  useEffect(() => {
+    setNick(generateRandomNickname());
+  }, []);
   const activePostNick = assignedUsername ?? nick;
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -350,9 +352,6 @@ function Stories() {
           </div>
         )}
 
-        {/* Optional AI Conflict Suggestion & Emotional Regulation */}
-        <AiConflictSuggestion title={title} body={body} nickname={activePostNick} />
-
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <Button type="submit" disabled={busy || modBusy} className="rounded-full">
@@ -486,10 +485,12 @@ function StoryCard({
   const [done, toggleReactionKey] = useReacted();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [replyNick, setReplyNick] = useState(() => generateRandomNickname());
+  const [replyNick, setReplyNick] = useState("");
+  useEffect(() => {
+    setReplyNick(generateRandomNickname());
+  }, []);
   const activeReplyNick = assignedUsername ?? replyNick;
   const [showExcludedFeedback, setShowExcludedFeedback] = useState<Record<string, boolean>>({});
-  const [showAiAdvice, setShowAiAdvice] = useState(false);
   const [replyModBusy, setReplyModBusy] = useState(false);
   const [replyModResult, setReplyModResult] = useState<AiModerationResult | null>(null);
   const [replyModError, setReplyModError] = useState<string | null>(null);
@@ -683,33 +684,7 @@ function StoryCard({
           <ArrowBigDown className="h-4 w-4 transition-transform group-hover:scale-110" />
           <span className="text-xs">Dislike context</span>
         </button>
-
-        {/* Optional AI Conflict Suggestion button */}
-        <button
-          type="button"
-          onClick={() => setShowAiAdvice(!showAiAdvice)}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors ${
-            showAiAdvice
-              ? "bg-primary text-primary-foreground shadow-2xs"
-              : "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-          }`}
-          title="Get AI conflict resolution & emotional regulation suggestions for this situation"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>{showAiAdvice ? "Hide AI Advice" : "AI Conflict Advice"}</span>
-        </button>
       </div>
-
-      {showAiAdvice && (
-        <div className="mt-4">
-          <AiConflictSuggestion
-            title={story.title}
-            body={story.body}
-            nickname={story.nickname}
-            defaultExpanded={true}
-          />
-        </div>
-      )}
 
       {open && (
         <div className="mt-5 space-y-3 border-t border-border/60 pt-4">
